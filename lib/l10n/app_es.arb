@@ -1,0 +1,16 @@
+{
+  "appTitle": "Aplicación de Donación de Plasma",
+  "welcome": "Bienvenido",
+  "donationHistory": "Historial de Donaciones",
+  "adminDashboard": "Panel de Administración",
+  "themeToggle": "Cambiar Tema",
+  "pushNotifications": "Notificaciones Push",
+  "usersSectionTitle": "Usuarios",
+  "plasmaRequestsSectionTitle": "Solicitudes de Plasma",
+  "analyticsSectionTitle": "Analíticas",
+  "noUsersFound": "No se encontraron usuarios.",
+  "noRequestsFound": "No se encontraron solicitudes.",
+  "totalUsersDynamic": "Total de usuarios: (dinámico)",
+  "totalRequestsDynamic": "Total de solicitudes: (dinámico)",
+  "otherAnalyticsHere": "Otras analíticas aquí..."
+}

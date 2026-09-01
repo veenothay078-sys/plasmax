@@ -1,0 +1,16 @@
+{
+  "appTitle": "Plasma Donation App",
+  "welcome": "Welcome",
+  "donationHistory": "Donation History",
+  "adminDashboard": "Admin Dashboard",
+  "themeToggle": "Toggle Theme",
+  "pushNotifications": "Push Notifications",
+  "usersSectionTitle": "Users",
+  "plasmaRequestsSectionTitle": "Plasma Requests",
+  "analyticsSectionTitle": "Analytics",
+  "noUsersFound": "No users found.",
+  "noRequestsFound": "No requests found.",
+  "totalUsersDynamic": "Total Users: (dynamic)",
+  "totalRequestsDynamic": "Total Requests: (dynamic)",
+  "otherAnalyticsHere": "Other analytics here..."
+}

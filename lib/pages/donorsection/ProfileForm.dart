@@ -5,7 +5,6 @@ import 'package:quizapp/pages/donorsection/AddressAutocomplete.dart';
 import 'package:quizapp/pages/donorsection/Mapwidget.dart';
 import 'package:quizapp/pages/donorsection/OperatingHoursPicker.dart';
 import 'package:quizapp/backend/SharedPeference.dart';
-import 'package:quizapp/pages/donorsection/ProfileViewForm.dart';
 
 class ProfileForm extends StatefulWidget {
   const ProfileForm({super.key});
@@ -31,6 +30,9 @@ class StepperForm extends StatefulWidget {
 }
 
 class _StepperFormState extends State<StepperForm> {
+  static const Color _accentColor = Color(0xFFD32F2F);
+  static const Color _surfaceColor = Color(0xFFFDFDFD);
+  static const double _cardRadius = 16;
   int _currentStep = 0;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
@@ -77,6 +79,15 @@ class _StepperFormState extends State<StepperForm> {
 
   Future<void> _getUserData() async {
     userId = await Sharedpeference.getUserId();
+    if (userId == null || userId!.isEmpty) {
+      if (mounted) {
+        if (!mounted) return; ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("User not found. Please log in again."), backgroundColor: Colors.red),
+        );
+        Navigator.of(context).pop();
+      }
+      return;
+    }
     await loadUserProfileData(userId!);
   }
 
@@ -85,6 +96,7 @@ class _StepperFormState extends State<StepperForm> {
 
     final data = userProfileData["data"];
     if (data != null) {
+      if (!mounted) return;
       setState(() {
         hospitalNameController.text = data["hospitalName"] ?? "";
         facilityTypeController.text = data["facilityType"] ?? "";
@@ -103,10 +115,22 @@ class _StepperFormState extends State<StepperForm> {
         openTimeController.text = data["openTime"] ?? "";
         closeTimeController.text = data["closeTime"] ?? "";
         doctorInChargeController.text = data["doctorInCharge"] ?? "";
-        latNotifier.value = data["locationCoords"][0] ?? 0.0;
-        lngNotifier.value = data["locationCoords"][1] ?? 0.0;
+
+        final coords = data["locationCoords"];
+        double lat = 0.0;
+        double lng = 0.0;
+        if (coords is List && coords.length >= 2) {
+          lat = (coords[0] as num?)?.toDouble() ?? 0.0;
+          lng = (coords[1] as num?)?.toDouble() ?? 0.0;
+        } else if (coords is Map) {
+          lat = (coords["lat"] as num?)?.toDouble() ?? 0.0;
+          lng = (coords["lng"] as num?)?.toDouble() ?? 0.0;
+        }
+        latNotifier.value = lat;
+        lngNotifier.value = lng;
       });
     } else {
+      if (!mounted) return;
       setState(() {
         hospitalNameController.text = "";
         facilityTypeController.text = "";
@@ -170,20 +194,25 @@ class _StepperFormState extends State<StepperForm> {
 
       final docId = userProfileData["docId"];
       await hospitals.doc(docId).set(hospitalData, SetOptions(merge: true));
-      ScaffoldMessenger.of(context).showSnackBar(
+      if (!mounted) return; ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text("Profile updated successfully!"),
+          content: Row(
+            children: [
+              Icon(Icons.check_circle, color: Colors.white),
+              SizedBox(width: 12),
+              Expanded(child: Text("Profile updated successfully!")),
+            ],
+          ),
           backgroundColor: Colors.green,
-          duration: Duration(seconds: 3),
+          duration: Duration(seconds: 2),
         ),
       );
 
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => ProfileViewForm()),
-      );
+      // Navigate back to refresh the profile view
+      await Future.delayed(Duration(milliseconds: 500));
+      if (mounted) Navigator.pop(context, true);
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      if (!mounted) return; ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error submitting data: $e"),
           backgroundColor: Colors.red,
@@ -196,90 +225,47 @@ class _StepperFormState extends State<StepperForm> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Color(0xFFF7F7F9),
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text("PlasmaX", style: TextStyle(color: Colors.white)),
-        backgroundColor: Colors.redAccent,
+        title: Text("PlasmaX", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+        backgroundColor: _accentColor,
+        elevation: 0,
       ),
-      body: Form(
-        key: _formKey,
-        child: Padding(
-          padding: EdgeInsets.all(16.0),
-          child: Column(
-            children: [
-              Text(
-                formTitle[_currentStep],
-                style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87),
-              ),
-              SizedBox(height: 10),
-              LinearProgressIndicator(
-                value: (_currentStep + 1) / 4,
-                backgroundColor: Colors.grey[300],
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.redAccent),
-              ),
-              SizedBox(height: 20),
-              Expanded(child: SingleChildScrollView(child: _getStepContent())),
-              KeyedSubtree(
-                key: Key('stepper-button-row'),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      body: SafeArea(
+        child: Form(
+          key: _formKey,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 960),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    ElevatedButton(
-                      onPressed: _currentStep == 0
-                          ? null
-                          : () => setState(() => _currentStep--),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.redAccent,
-                        disabledBackgroundColor: Colors.grey,
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.arrow_back, color: Colors.white),
-                          SizedBox(width: 5),
-                          Text("Prev", style: TextStyle(color: Colors.white)),
-                        ],
+                    _buildHeader(),
+                    const SizedBox(height: 12),
+                    _buildProgressBar(),
+                    const SizedBox(height: 20),
+                    Expanded(
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 250),
+                        transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: child),
+                        child: SingleChildScrollView(
+                          key: ValueKey(_currentStep),
+                          child: _getStepContent(),
+                        ),
                       ),
                     ),
-                    ElevatedButton(
-                      onPressed: () {
-                        print(formTitle[_currentStep]);
-
-                        if (_currentStep < 3) {
-                          setState(() => _currentStep++);
-                        } else {
-                          _submitForm();
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.redAccent,
-                      ),
-                      child: Row(
-                        children: [
-                          Text(
-                            _currentStep == 3 ? "Submit" : "Next",
-                            style: TextStyle(color: Colors.white),
-                          ),
-                          SizedBox(width: 5),
-                          Icon(
-                            _currentStep == 3
-                                ? Icons.check
-                                : Icons.arrow_forward,
-                            color: Colors.white,
-                          ),
-                        ],
-                      ),
-                    ),
+                    const SizedBox(height: 12),
+                    _buildActions(),
                   ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -288,14 +274,14 @@ class _StepperFormState extends State<StepperForm> {
           ? Padding(
               padding: const EdgeInsets.only(bottom: 70),
               child: FloatingActionButton(
-                backgroundColor: Colors.redAccent,
+                backgroundColor: _accentColor,
                 onPressed: () {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
                           builder: (context) => FreeMapWidget(
                               lat: latNotifier.value, lng: lngNotifier.value)));
-                  ScaffoldMessenger.of(context).showSnackBar(
+                  if (!mounted) return; ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text("Floating Action Clicked!")));
                 },
                 child: Icon(Icons.map, color: Colors.white),
@@ -321,93 +307,113 @@ class _StepperFormState extends State<StepperForm> {
   }
 
   Widget _buildPreviewForm() {
-    return Form(
-      child: Column(
-        children: [
-          SizedBox(height: 28.0),
-          _buildTextField("Hospital/Clinic Name", hospitalNameController,
-              required: true),
-          SizedBox(height: 18.0),
-          _buildDropdownField(
-            "Facility type",
-            facilityTypes,
-            facilityTypeController,
-          ),
-          SizedBox(height: 18.0),
-          _buildTextField("Registration No", registrationNoController,
-              required: true),
-          SizedBox(height: 18.0),
-          _buildTextField("Accreditation & License", accreditationController),
-          SizedBox(height: 18.0),
-          OperatingHoursPicker(
-              openTimeController: openTimeController,
-              closeTimeController: closeTimeController),
-          SizedBox(height: 18.0),
-          _buildTextField("Official Email", emailController,
-              required: true, isEmail: true),
-          SizedBox(height: 18.0),
-          _buildTextField("Phone Number", phoneController,
-              required: true, isPhone: true),
-          SizedBox(height: 18.0),
-          AddressAutocomplete(
-            addressController: addressController,
-            latNotifier: latNotifier,
-            lngNotifier: lngNotifier,
-          ),
-          SizedBox(height: 18.0),
-          _buildDropdownField(
-              "Plasma Storage", ["Yes", "No"], plasmaStorageController),
-          SizedBox(height: 18.0),
-          _buildTextField("Doctor In Charge", doctorInChargeController,
-              required: true),
-          SizedBox(height: 28.0),
-        ],
-      ),
+    return _buildSectionCard(
+      title: "Review & Confirm",
+      subtitle: "Double-check every field before submitting.",
+      children: [
+        _buildTextField("Hospital/Clinic Name", hospitalNameController,
+            required: true, helper: "Registered display name used in records."),
+        SizedBox(height: 14.0),
+        _buildDropdownField(
+          "Facility type",
+          facilityTypes,
+          facilityTypeController,
+        ),
+        SizedBox(height: 14.0),
+        _buildTextField("Registration No", registrationNoController,
+            required: true, helper: "Govt/authority registration identifier."),
+        SizedBox(height: 14.0),
+        _buildTextField("Accreditation & License", accreditationController,
+            helper: "Include accreditation body and license number."),
+        SizedBox(height: 14.0),
+        OperatingHoursPicker(
+            openTimeController: openTimeController,
+            closeTimeController: closeTimeController),
+        SizedBox(height: 14.0),
+        _buildTextField("Official Email", emailController,
+            required: true, isEmail: true),
+        SizedBox(height: 14.0),
+        _buildTextField("Phone Number", phoneController,
+            required: true, isPhone: true),
+        SizedBox(height: 14.0),
+        AddressAutocomplete(
+          addressController: addressController,
+          latNotifier: latNotifier,
+          lngNotifier: lngNotifier,
+        ),
+        SizedBox(height: 14.0),
+        _buildDropdownField(
+            "Plasma Storage", ["Yes", "No"], plasmaStorageController),
+        SizedBox(height: 14.0),
+        _buildTextField("Doctor In Charge", doctorInChargeController,
+            required: true),
+        SizedBox(height: 18.0),
+      ],
     );
   }
 
   Widget _buildBasicInfoForm() {
-    return Column(children: [
-      _buildTextField("Hospital/Clinic Name", hospitalNameController),
-      SizedBox(height: 18.0),
-      _buildDropdownField(
-          "Facility type", facilityTypes, facilityTypeController),
-      SizedBox(height: 18.0),
-      _buildTextField("Registration No", registrationNoController),
-      SizedBox(height: 18.0),
-      _buildTextField("Accreditation & License", accreditationController),
-    ]);
+    return _buildSectionCard(
+      title: "Basic Information",
+      subtitle: "Tell us about your facility and credentials.",
+      children: [
+        _buildTextField("Hospital/Clinic Name", hospitalNameController,
+            required: true, helper: "Official facility name"),
+        SizedBox(height: 14.0),
+        _buildDropdownField(
+            "Facility type", facilityTypes, facilityTypeController),
+        SizedBox(height: 14.0),
+        _buildTextField("Registration No", registrationNoController,
+            helper: "Govt/medical registration ID"),
+        SizedBox(height: 14.0),
+        _buildTextField("Accreditation & License", accreditationController,
+            helper: "Accreditation body and license details"),
+      ],
+    );
   }
 
   Widget _buildContactDetailsForm() {
-    return Column(children: [
-      _buildTextField("Official Email", emailController),
-      SizedBox(height: 18.0),
-      _buildTextField("Phone Number", phoneController),
-      SizedBox(height: 18.0),
-      _buildTextField("Alternate Contact Number", alternatePhoneController),
-      SizedBox(height: 18.0),
-      AddressAutocomplete(
-        addressController: addressController,
-        latNotifier: latNotifier,
-        lngNotifier: lngNotifier,
-      ),
-      SizedBox(height: 18.0),
-      _buildTextField("Website URL", websiteController),
-    ]);
+    return _buildSectionCard(
+      title: "Contact Details",
+      subtitle: "How can donors and receivers reach you?",
+      children: [
+        _buildTextField("Official Email", emailController,
+            required: true, isEmail: true),
+        SizedBox(height: 14.0),
+        _buildTextField("Phone Number", phoneController,
+            required: true, isPhone: true),
+        SizedBox(height: 14.0),
+        _buildTextField("Alternate Contact Number", alternatePhoneController,
+            helper: "Optional backup number"),
+        SizedBox(height: 14.0),
+        AddressAutocomplete(
+          addressController: addressController,
+          latNotifier: latNotifier,
+          lngNotifier: lngNotifier,
+        ),
+        SizedBox(height: 14.0),
+        _buildTextField("Website URL", websiteController,
+            helper: "Include https:// if available"),
+      ],
+    );
   }
 
   Widget _buildMedicalInfoForm() {
-    return Column(children: [
-      _buildDropdownField(
-          "Plasma Storage", ["Yes", "No"], plasmaStorageController),
-      SizedBox(height: 18.0),
-      OperatingHoursPicker(
-          openTimeController: openTimeController,
-          closeTimeController: closeTimeController),
-      SizedBox(height: 18.0),
-      _buildTextField("Doctor In Charge", doctorInChargeController),
-    ]);
+    return _buildSectionCard(
+      title: "Medical Capacity",
+      subtitle: "Operating readiness and responsible lead.",
+      children: [
+        _buildDropdownField(
+            "Plasma Storage", ["Yes", "No"], plasmaStorageController),
+        SizedBox(height: 14.0),
+        OperatingHoursPicker(
+            openTimeController: openTimeController,
+            closeTimeController: closeTimeController),
+        SizedBox(height: 14.0),
+        _buildTextField("Doctor In Charge", doctorInChargeController,
+            required: true),
+      ],
+    );
   }
 
   Widget _buildTextField(
@@ -416,12 +422,23 @@ class _StepperFormState extends State<StepperForm> {
     bool required = false,
     bool isEmail = false,
     bool isPhone = false,
+    String? helper,
   }) {
     return TextFormField(
       controller: controller,
       decoration: InputDecoration(
         labelText: label,
-        border: OutlineInputBorder(),
+        helperText: helper,
+        filled: true,
+        fillColor: _surfaceColor,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.grey.shade300),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: _accentColor, width: 1.6),
+        ),
       ),
       keyboardType: isPhone ? TextInputType.phone : TextInputType.text,
       validator: (value) {
@@ -445,12 +462,190 @@ class _StepperFormState extends State<StepperForm> {
       String label, List<String> items, TextEditingController controller) {
     return DropdownButtonFormField<String>(
       value: controller.text.isEmpty ? null : controller.text,
-      decoration:
-          InputDecoration(labelText: label, border: OutlineInputBorder()),
+      decoration: InputDecoration(
+        labelText: label,
+        filled: true,
+        fillColor: _surfaceColor,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.grey.shade300),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: _accentColor, width: 1.6),
+        ),
+      ),
       items: items
           .map((item) => DropdownMenuItem(value: item, child: Text(item)))
           .toList(),
       onChanged: (newValue) => controller.text = newValue!,
+    );
+  }
+
+  Widget _buildSectionCard({required String title, String? subtitle, required List<Widget> children}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(_cardRadius),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                height: 32,
+                width: 32,
+                decoration: BoxDecoration(
+                  color: _accentColor.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.medical_information, color: _accentColor, size: 18),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.black87)),
+                    if (subtitle != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2.0),
+                        child: Text(subtitle, style: TextStyle(fontSize: 13, color: Colors.grey[700])),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ...children,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: _accentColor.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            "Step ${_currentStep + 1} of 4",
+            style: TextStyle(color: _accentColor, fontWeight: FontWeight.w700),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            formTitle[_currentStep],
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.black87),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildProgressBar() {
+    final double progress = (_currentStep + 1) / 4;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: LinearProgressIndicator(
+        value: progress,
+        minHeight: 10,
+        backgroundColor: Colors.grey.shade200,
+        valueColor: AlwaysStoppedAnimation<Color>(_accentColor),
+      ),
+    );
+  }
+
+  Widget _buildActions() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(_cardRadius),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: ElevatedButton(
+              onPressed: _currentStep == 0
+                  ? null
+                  : () => setState(() => _currentStep--),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.grey.shade200,
+                foregroundColor: Colors.black87,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                disabledBackgroundColor: Colors.grey.shade300,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  Icon(Icons.arrow_back, size: 18),
+                  SizedBox(width: 6),
+                  Text("Prev", style: TextStyle(fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: ElevatedButton(
+              onPressed: () {
+                final isValid = _formKey.currentState?.validate() ?? false;
+                if (!isValid) return;
+                if (_currentStep < 3) {
+                  setState(() => _currentStep++);
+                } else {
+                  _submitForm();
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _accentColor,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    _currentStep == 3 ? "Submit" : "Next",
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(
+                    _currentStep == 3 ? Icons.check : Icons.arrow_forward,
+                    size: 18,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -475,3 +670,4 @@ class _StepperFormState extends State<StepperForm> {
     super.dispose();
   }
 }
+

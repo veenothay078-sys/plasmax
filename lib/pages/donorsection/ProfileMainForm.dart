@@ -18,15 +18,13 @@ class _ProfileMainFormState extends State<ProfileMainForm> {
 
   void getInitializeUserId() async {
     userId = await Sharedpeference.getUserId();
-    print(userId);
+    // User ID retrieved
     await checkIfDataExists();
   }
 
   Future<void> checkIfDataExists() async {
-    print(userId);
     final ProfileService profileService = ProfileService();
     final result = await profileService.getUserProfileData(userId!);
-    print(result);
     if (result['status']) {
       setState(() {
         _hasData = true;
@@ -61,3 +59,4 @@ class _ProfileMainFormState extends State<ProfileMainForm> {
     );
   }
 }
+

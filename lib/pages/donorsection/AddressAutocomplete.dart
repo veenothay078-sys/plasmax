@@ -49,7 +49,7 @@ class _AddressAutocompleteState extends State<AddressAutocomplete> {
         suggestions = [];
         isLoading = false;
       });
-      print("Error fetching address suggestions: $e");
+      // Error fetching suggestions
     }
   }
 
@@ -113,3 +113,4 @@ class _AddressAutocompleteState extends State<AddressAutocomplete> {
     );
   }
 }
+

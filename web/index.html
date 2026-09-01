@@ -16,75 +16,171 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="PlasmaX - Modern Plasma Bank & Donor Management System facilitating plasma donations, requests, hospital intake, and real-time donor matching.">
+  <meta name="theme-color" content="#FF5252">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="quizapp">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="PlasmaX">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png">
 
-  <title>quizapp</title>
+  <title>PlasmaX - Plasma Bank Management System</title>
   <link rel="manifest" href="manifest.json">
+  
+  <!-- Disable external font loading and use system fonts -->
+  <style>
+    @font-face {
+      font-family: 'Roboto';
+      src: local('Segoe UI'), local('Arial'), local('sans-serif');
+      font-weight: normal;
+      font-style: normal;
+    }
+    
+    @font-face {
+      font-family: 'Roboto';
+      src: local('Segoe UI Bold'), local('Arial Bold'), local('sans-serif');
+      font-weight: bold;
+      font-style: normal;
+    }
+  </style>
+  
   <style id="splash-screen-style">
-    html {
-      height: 100%
+    html, body {
+      height: 100%;
     }
 
     body {
       margin: 0;
       min-height: 100%;
-      background-color: #FFFFFF;
-          background-size: 100% 100%;
+      background: radial-gradient(circle at 20% 20%, #ffe6e6, #ffffff 45%),
+                  radial-gradient(circle at 80% 10%, #fff2f2, #ffffff 40%);
+      background-size: 100% 100%;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #111;
+      overflow: hidden;
     }
 
-    .center {
-      margin: 0;
+    #splash {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+    }
+
+    .splash-content {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 22px 24px 18px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.8);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+      backdrop-filter: blur(6px);
+      animation: contentFadeIn 0.6s ease-out;
+    }
+
+    .splash-pulse {
       position: absolute;
-      top: 50%;
-      left: 50%;
-      -ms-transform: translate(-50%, -50%);
-      transform: translate(-50%, -50%);
+      inset: 10px;
+      border-radius: 24px;
+      background: radial-gradient(circle, rgba(223,44,44,0.08) 0%, rgba(223,44,44,0) 65%);
+      animation: pulse 1.6s ease-out infinite;
+      z-index: 0;
     }
 
-    .contain {
-      display:block;
-      width:100%; height:100%;
+    .logo-ring {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #fff5f5, #ffe7e7);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 30px rgba(223, 44, 44, 0.18);
+      overflow: hidden;
+      z-index: 1;
+      animation: ringFadeIn 0.8s ease-out;
+    }
+
+    .logo-ring img {
+      width: 86px;
+      height: 86px;
       object-fit: contain;
+      animation: logoRotate 3.0s linear infinite, logoFloat 2.2s ease-in-out infinite;
     }
 
-    .stretch {
-      display:block;
-      width:100%; height:100%;
+    .progress-track {
+      width: 180px;
+      height: 6px;
+      background: #f1f1f1;
+      border-radius: 999px;
+      overflow: hidden;
+      z-index: 1;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     }
 
-    .cover {
-      display:block;
-      width:100%; height:100%;
-      object-fit: cover;
+    .progress-fill {
+      height: 100%;
+      width: 38%;
+      background: linear-gradient(90deg, #f36d6d, #df2c2c);
+      border-radius: 999px;
+      animation: loadingEnhanced 1.8s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+      box-shadow: 0 0 12px rgba(223, 44, 44, 0.5);
     }
 
-    .bottom {
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      -ms-transform: translate(-50%, 0);
-      transform: translate(-50%, 0);
+    .tagline {
+      font-size: 14px;
+      letter-spacing: 0.3px;
+      color: #444;
+      z-index: 1;
+      animation: taglineFade 1.0s ease-out 0.2s both;
+      font-weight: 500;
     }
 
-    .bottomLeft {
-      position: absolute;
-      bottom: 0;
-      left: 0;
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.12); opacity: 0.4; }
+      100% { transform: scale(1.12); opacity: 0; }
     }
 
-    .bottomRight {
-      position: absolute;
-      bottom: 0;
-      right: 0;
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes logoRotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes loadingEnhanced {
+      0% { transform: translateX(-100%); }
+      20% { transform: translateX(-80%); }
+      60% { transform: translateX(20%); }
+      100% { transform: translateX(120%); }
+    }
+
+    @keyframes contentFadeIn {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes ringFadeIn {
+      0% { opacity: 0; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes taglineFade {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
     }
   </style>
   <script id="splash-screen-script">
@@ -97,11 +193,22 @@
   <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
 </head>
 <body>
-  <picture id="splash">
-      <source srcset="splash/img/light-1x.png 1x, splash/img/light-2x.png 2x, splash/img/light-3x.png 3x, splash/img/light-4x.png 4x" media="(prefers-color-scheme: light)">
-      <source srcset="splash/img/dark-1x.png 1x, splash/img/dark-2x.png 2x, splash/img/dark-3x.png 3x, splash/img/dark-4x.png 4x" media="(prefers-color-scheme: dark)">
-      <img class="center" aria-hidden="true" src="splash/img/light-1x.png" alt="">
-  </picture>
+  <div id="splash">
+    <div class="splash-content" role="status" aria-label="Loading PlasmaX">
+      <div class="splash-pulse"></div>
+      <div class="logo-ring">
+        <picture>
+          <source srcset="splash/img/light-1x.png 1x, splash/img/light-2x.png 2x, splash/img/light-3x.png 3x, splash/img/light-4x.png 4x" media="(prefers-color-scheme: light)">
+          <source srcset="splash/img/dark-1x.png 1x, splash/img/dark-2x.png 2x, splash/img/dark-3x.png 3x, splash/img/dark-4x.png 4x" media="(prefers-color-scheme: dark)">
+          <img aria-hidden="true" src="splash/img/light-1x.png" alt="">
+        </picture>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill"></div>
+      </div>
+      <div class="tagline">Preparing PlasmaX...</div>
+    </div>
+  </div>
   <script src="flutter_bootstrap.js" async=""></script>
 
 

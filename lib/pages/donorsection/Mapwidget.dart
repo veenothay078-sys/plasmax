@@ -135,3 +135,4 @@ class _FreeMapWidgetState extends State<FreeMapWidget> {
     if (kDebugMode) print('${data?.lat},${data?.lng}');
   }
 }
+

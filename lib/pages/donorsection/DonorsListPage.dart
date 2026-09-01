@@ -34,6 +34,14 @@ class _DonorListPageState extends State<DonorListPage> {
   void initState() {
     super.initState();
     getDonorsData();
+    _searchController.addListener(_searchDonors);
+  }
+
+  @override
+  void dispose() {
+    _searchController.removeListener(_searchDonors);
+    _searchController.dispose();
+    super.dispose();
   }
 
   String? hospitalId;
@@ -50,7 +58,7 @@ class _DonorListPageState extends State<DonorListPage> {
             .get();
 
         // Debugging: print the number of matching donors
-        print("Number of donors found: ${snapshot.docs.length}");
+        // Donors loaded successfully
 
         // Map snapshot to list of donors
         List<Map<String, dynamic>> donors = snapshot.docs.map((doc) {
@@ -80,10 +88,10 @@ class _DonorListPageState extends State<DonorListPage> {
           _filteredDonors = donors;
         });
       } else {
-        print("Hospital ID is null or empty.");
+        // Hospital ID missing
       }
     } catch (e) {
-      print("Error fetching donors: $e");
+      // Error handled in setState
     }
   }
 
@@ -119,13 +127,39 @@ class _DonorListPageState extends State<DonorListPage> {
               children: [
                 Expanded(
                   flex: 5,
-                  child: TextField(
-                    controller: _searchController,
-                    decoration: InputDecoration(
-                      hintText: 'Search by name',
-                      prefixIcon: const Icon(Icons.search),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 8,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        hintText: 'Search by name...',
+                        hintStyle: TextStyle(color: Colors.grey[400]),
+                        prefixIcon: const Icon(Icons.search, color: Color(0xFFD32F2F)),
+                        suffixIcon: _searchController.text.isNotEmpty
+                            ? IconButton(
+                                icon: Icon(Icons.clear, color: Colors.grey),
+                                onPressed: () {
+                                  setState(() {
+                                    _searchController.clear();
+                                  });
+                                },
+                              )
+                            : null,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
+                        contentPadding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
                       ),
                     ),
                   ),
@@ -133,40 +167,40 @@ class _DonorListPageState extends State<DonorListPage> {
                 const SizedBox(width: 8),
                 Expanded(
                   flex: 3,
-                  child: DropdownButtonFormField<String>(
-                    value: _selectedBloodGroup,
-                    items: _bloodGroups.map((String group) {
-                      return DropdownMenuItem<String>(
-                        value: group,
-                        child: Text(group),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      setState(() {
-                        _selectedBloodGroup = value!;
-                      });
-                      _searchDonors();
-                    },
-                    decoration: InputDecoration(
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 8,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: DropdownButtonFormField<String>(
+                      value: _selectedBloodGroup,
+                      items: _bloodGroups.map((String group) {
+                        return DropdownMenuItem<String>(
+                          value: group,
+                          child: Text(group),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        setState(() {
+                          _selectedBloodGroup = value!;
+                        });
+                        _searchDonors();
+                      },
+                      decoration: InputDecoration(
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
+                        contentPadding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                SizedBox(
-                  height: 58,
-                  child: ElevatedButton(
-                    onPressed: _searchDonors,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.redAccent,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                    ),
-                    child: const Icon(Icons.search, color: Colors.white),
                   ),
                 ),
               ],
@@ -257,3 +291,4 @@ class _DonorListPageState extends State<DonorListPage> {
     );
   }
 }
+

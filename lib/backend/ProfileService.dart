@@ -13,7 +13,7 @@ class ProfileService {
       if (userProfileData.docs.isEmpty) {
         throw ("User profile data not found");
       }
-      print(userProfileData.docs[0].data());
+      // Profile data loaded
 
       return {
         "status": true,
@@ -29,3 +29,4 @@ class ProfileService {
     }
   }
 }
+

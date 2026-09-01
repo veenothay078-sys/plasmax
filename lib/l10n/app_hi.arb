@@ -1,0 +1,16 @@
+{
+  "appTitle": "प्लाज्मा दान ऐप",
+  "welcome": "स्वागत है",
+  "donationHistory": "दान इतिहास",
+  "adminDashboard": "प्रशासन डैशबोर्ड",
+  "themeToggle": "थीम बदलें",
+  "pushNotifications": "पुश सूचनाएँ",
+  "usersSectionTitle": "उपयोगकर्ता",
+  "plasmaRequestsSectionTitle": "प्लाज्मा अनुरोध",
+  "analyticsSectionTitle": "विश्लेषण",
+  "noUsersFound": "कोई उपयोगकर्ता नहीं मिला।",
+  "noRequestsFound": "कोई अनुरोध नहीं मिला।",
+  "totalUsersDynamic": "कुल उपयोगकर्ता: (डायनामिक)",
+  "totalRequestsDynamic": "कुल अनुरोध: (डायनामिक)",
+  "otherAnalyticsHere": "अन्य विश्लेषण यहाँ..."
+}

@@ -19,7 +19,7 @@ class _HomepageState extends State<Homepage> {
 
   void handleGetDetails() async {
     final user = _authservice.getCurrentUser();
-    print("Home: $user");
+    // User loaded
     if (user != null) {
       setState(() {
         username = user.displayName ?? "guest";
@@ -42,3 +42,4 @@ class _HomepageState extends State<Homepage> {
     );
   }
 }
+
